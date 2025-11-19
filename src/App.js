@@ -1,25 +1,54 @@
-import logo from './logo.svg';
+import React, { useState, useEffect } from 'react';
+import Navbar from './components/Navbar';
+import Dashboard from './components/Dashboard';
+import StatsPage from './components/StatsPage';
+import HealthCheck from './components/HealthCheck';
 import './App.css';
 
-function App() {
+const App = () => {
+  const [currentPage, setCurrentPage] = useState('dashboard');
+  const [links, setLinks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const API_URL = 'http://localhost:3001/api';
+
+  useEffect(() => {
+    if (currentPage === 'dashboard') {
+      fetchLinks();
+    }
+  }, [currentPage]);
+
+  const fetchLinks = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/links`);
+      const data = await response.json();
+      setLinks(data);
+    } catch (err) {
+      console.error('Error fetching links:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="app">
+      <Navbar currentPage={currentPage} setCurrentPage={setCurrentPage} />
+      
+      <main className="main">
+        {currentPage === 'dashboard' && (
+          <Dashboard 
+            links={links} 
+            loading={loading} 
+            onRefresh={fetchLinks} 
+          />
+        )}
+        
+        {currentPage === 'stats' && <StatsPage />}
+        
+        {currentPage === 'health' && <HealthCheck />}
+      </main>
     </div>
   );
-}
+};
 
 export default App;
